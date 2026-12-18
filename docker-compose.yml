@@ -1,0 +1,27 @@
+
+services:
+  inventory-api:
+    build: .
+    container_name: inventory-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+
+  frontend:
+    image: node:22-alpine
+    container_name: inventory-frontend
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - inventory-api
+    restart: unless-stopped
+
+volumes:
+  frontend_node_modules:
